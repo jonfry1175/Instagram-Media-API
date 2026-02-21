@@ -13,10 +13,10 @@ const http = async (url: string, method = "GET") => {
   const random = Math.floor(Math.random() * useragent.length);
   const { data } = await axios(url, {
     method,
+    timeout: 10_000,
+    maxRedirects: 10,
     headers: {
-      useragent: useragent[random],
-      timeout: 1e3,
-      maxRedirects: 10,
+      "User-Agent": useragent[random],
       // origin: "https://www.instagram.com",
     },
   });

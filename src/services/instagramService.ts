@@ -47,13 +47,18 @@ export const getUserNameUrl = (userName: string) => {
 export const getShortCodeMedia = ($: CheerioAPI, isProfile = false) => {
   const last = $("script").last().html();
   if (!last) return null;
-  let match: any = last.match(/"contextJSON":"{.*}"/gm);
-  match = match && match[0].replace(/\\/gm, "");
-  match = match && match.match(/\{(.*?)\}"/gm)[0].slice(0, -1);
 
-  if (!match) return null;
+  const contextMatch = last.match(/"contextJSON":"((?:\\.|[^"\\])*)"/s);
+  if (!contextMatch) return null;
 
-  const data = JSON.parse(match);
+  let data: any = null;
+
+  try {
+    const decodedJson = JSON.parse(`"${contextMatch[1]}"`);
+    data = JSON.parse(decodedJson);
+  } catch (_error) {
+    return null;
+  }
 
   if (!data) return null;
 
